@@ -14,9 +14,26 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+# SIH/urls.py
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from rest_framework import routers
+from users.views import UserViewSet, UserProfileViewSet
+from school.views import SchoolViewSet, ClassRoomViewSet, SubjectViewSet
+from attendance.views import AttendanceViewSet
+
+# will add routers for school & attendance below when those modules exist
+
+router = routers.DefaultRouter()
+router.register(r"users", UserViewSet, basename="user")
+router.register(r"profiles", UserProfileViewSet, basename="profile")
+router.register(r"schools", SchoolViewSet, basename="school")
+router.register(r"classrooms", ClassRoomViewSet, basename="classroom")
+router.register(r"subjects", SubjectViewSet, basename="subject")
+router.register(r"attendance", AttendanceViewSet, basename="attendance")
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+    path("api/", include(router.urls)),
+    path("api-auth/", include("rest_framework.urls")),
 ]

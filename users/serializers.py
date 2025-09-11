@@ -1,7 +1,13 @@
 # users/serializers.py
+# users/serializers.py
 from django.contrib.auth.models import User
 from rest_framework import serializers
 from .models import UserProfile
+# import ClassRoomSerializer lazily via string to avoid circular issues
+try:
+    from school.serializers import ClassRoomSerializer
+except Exception:
+    ClassRoomSerializer = None
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
@@ -26,8 +32,12 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 class UserProfileSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
+    # if ClassRoomSerializer is available, use nested; otherwise return ID
+    if ClassRoomSerializer is not None:
+        classroom = ClassRoomSerializer(read_only=True)
+    else:
+        classroom = serializers.PrimaryKeyRelatedField(read_only=True)
 
     class Meta:
         model = UserProfile
-        # FIXED: use 'avatar' to match your model field name
-        fields = ["id","user","role","phone","avatar"]
+        fields = ["id","user","role","phone","avatar","roll_no","classroom"]

@@ -1,7 +1,27 @@
 # school/models.py
 from django.db import models
+from django.contrib.auth.models import User
+from django.utils import timezone
 
 # Create your models here.
+
+class Timetable(models.Model):
+    # day_of_week: 0=Monday .. 6=Sunday
+    WEEK_DAYS = [(i, day) for i, day in enumerate(["Mon","Tue","Wed","Thu","Fri","Sat","Sun"])]
+    school = models.ForeignKey("school.School", on_delete=models.CASCADE, related_name="timetables")
+    classroom = models.ForeignKey("school.ClassRoom", on_delete=models.CASCADE, related_name="timetables")
+    subject = models.ForeignKey("school.Subject", on_delete=models.CASCADE, related_name="timetables")
+    teacher = models.ForeignKey("users.UserProfile", on_delete=models.SET_NULL, null=True, blank=True, related_name="timetables")
+    day_of_week = models.IntegerField(choices=WEEK_DAYS)
+    period = models.PositiveSmallIntegerField()   # e.g., 1,2,3...
+    start_time = models.TimeField()
+    end_time = models.TimeField()
+    class Meta:
+        unique_together = ("classroom","day_of_week","period")
+        ordering = ("classroom","day_of_week","period")
+
+    def __str__(self):
+        return f"{self.classroom.name} - {self.subject.name} - {self.day_of_week}/{self.period}"
 
 class School(models.Model):
     name = models.CharField(max_length=200)
